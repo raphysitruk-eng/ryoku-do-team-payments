@@ -52,7 +52,7 @@ function rdDraw(){
  <p>שעון ישראל · מחיר ההרשמה באתר 100 ₪</p><label><input type="checkbox" name="enabled" ${d.enabled?'checked':''}> פרסום אוטומטי בטווח שנבחר</label><button class="rdAction">שמירת מועד</button> ${d.id?rdBtn('ביטול עריכה','edit'):''}</form>`;
  for(const x of dates){
  const count=entries.filter(r=>r.event===x.id).length;
- const state=!x.starts?'טיוטה':!x.enabled?'מוסתר':Date.now()<Date.parse(x.opens)?'טרם נפתח':Date.now()>=Date.parse(x.closes)?'סגור':count>=x.capacity?'מלא':'פתוח';
+ const state=x.draft_day?'טיוטה':!x.enabled?'מוסתר':Date.now()<Date.parse(x.opens)?'טרם נפתח':Date.now()>=Date.parse(x.closes)?'סגור':count>=x.capacity?'מלא':'פתוח';
  html+=`<div class="rdItem"><strong>${rdEsc(x.title)} · ${dateLabel(x)}</strong> <span class="rdTag">${state} · ${x.capacity?count+'/'+x.capacity:'טרם נקבעה מכסה'}</span><br>${rdEsc([x.venue,x.audience,x.examiner].filter(Boolean).join(' · '))}<br>${rdBtn('עריכה','edit',x.id)}${rdBtn('רשימת נבחנים','slot',x.id)}${x.enabled?rdBtn('קישור וקוד QR','qr',x.id):''}<div id="qr-${x.id}"></div></div>`;
  }
  }else if(rdView==='זכאות'){
@@ -85,7 +85,7 @@ function rdDraw(){
  for(const r of list)html+=`<div class="rdLine rdItem"><div><strong>${rdEsc(r.name)} · ${rdEsc(gradeLabels.branch[r.branch]||r.branch)}</strong> · ${rdEsc(dates.find(d=>d.id===r.event)?.title||'ללא מועד')}<br>${r.paid?'שולם':'ממתין לתשלום'} · ${r.approved?'מאושר':'ממתין לאישור'} · ${r.belt?rdStripe(r.belt):'דרגת יעד טרם נקבעה'}<br>${rdEligibility(person(r),r.coach)}</div><div>${r.delivered?'נמסרה חגורה':rdBtn('שיבוץ ומידה','plan',r.id)}${rdBtn(r.issued?'לתעודה':r.approved?'לתוצאה':'לבקשה',r.approved?'result':'registration',r.id)}</div></div>`;
  if(!list.length)html+='<p>אין הרשמות להצגה בבחירה זו.</p>';
  }
- box.innerHTML=`<div class="rdHero"><small>RYOKU–DO · GRADING</small><h2>מרכז מבחני הדרגה</h2>תכנון, זכאות ומסירת חגורות${dates.filter(x=>!x.starts&&x.draft_day>=rdDate()).map(x=>"<div>"+rdEsc(x.title)+" · "+dateLabel(x)+" · טיוטה</div>").join("")}</div><div class="rdPad">
+ box.innerHTML=`<div class="rdHero"><small>RYOKU–DO · GRADING</small><h2>מרכז מבחני הדרגה</h2>תכנון, זכאות ומסירת חגורות${dates.filter(x=>x.draft_day>=rdDate()).sort((a,b)=>(a.starts||a.draft_day).localeCompare(b.starts||b.draft_day)).map(x=>"<div>"+rdEsc(x.title)+" · "+dateLabel(x)+" · טיוטה"+(x.closes?' · הרשמה עד '+rdWhen(new Date(Date.parse(x.closes)-1000)):'')+"</div>").join("")}</div><div class="rdPad">
  <div class="rdFlex"><label>מועד<select id="rdSlot">${rdOpt('','כל המועדים',rdEvent)+rdOpt('none','ללא שיבוץ',rdEvent)+dateOpts(rdEvent)}</select></label>${rdBtn('רענון','reload')}${rdBtn('הרשמות ותשלומים','registration')}${rdBtn('תוצאות וארכיון','result')}</div>
  <div class="rdMetrics">${Object.entries(metrics).map(([k,v])=>`<button data-do="view" data-id="${k}">${k}<strong>${v.length}</strong>${['שולם','לגבייה'].includes(k)?money(v):''}</button>`).join('')}</div>
  <div class="rdFlex">${['נרשמים','מועדים','זכאות','מלאי ומסירה'].map(k=>`<button data-do="view" data-id="${k}" aria-pressed="${k===rdView}">${k}</button>`).join('')}</div>
