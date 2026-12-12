@@ -39,6 +39,7 @@ async function rdCanvas(info){
  ctx.direction='ltr';ctx.font='bold '+h*.0169+'px Arial, sans-serif';
  ctx.fillText(rdSerial(info.serial),w*.524,h*.9344,w*.2);
  ctx.fillText(rdDay(info.day),w*.813,h*.9344,w*.2);
+ if(info.proof)rdCode(ctx,new URL("exams.html#"+info.proof,location.href).href,Math.round(w*.054),Math.round(h*.041),Math.round(w*.127));
  return c;
 }
 function rdDownload(pdf,n){
@@ -47,10 +48,10 @@ function rdDownload(pdf,n){
  a.download=rdSerial(n)+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
 let rdGeneration=0;
-function rdReset(){++rdGeneration;document.getElementById('rdArchive')?.remove()}
+function rdReset(){rdBoard=null;++rdEpoch;document.getElementById('rdHub')?.remove();++rdGeneration;document.getElementById('rdArchive')?.remove()}
 async function rdRefresh(){
  if(!adminReady)return;
- const generation=++rdGeneration;
+ const generation=++rdGeneration;rdLoad();
  let box=document.getElementById('rdArchive');
  if(!box){
   box=document.createElement('section');box.id='rdArchive';box.className='card';
@@ -84,12 +85,12 @@ async function rdRefresh(){
   <label>תוצאת המבחן<select required name="result"><option value="">בחירת תוצאה</option></select></label>
   <label><input type="checkbox" required> בדקתי את זהות החניך ואת דרגת היעד</label><button class="btn">שמירת תוצאה</button>`;
   modal.append(f);
-  const fields=f.elements;
+  const fields=f.elements;const plan=rdBoard?.entries.find(x=>x.id===r.id);const slot=rdBoard?.dates.find(x=>x.id===plan?.event);
   const rows=data.rows.filter(x=>!x.archived&&(!x.id.startsWith('exam-')||x.id==='exam-'+r.id));
   for(const x of rows)fields.student.add(new Option([x.first_name,x.last_name,x.branch,x.group_name,x.rank||'ללא דרגה',x.id.startsWith('exam-')?'כרטיס הרשמה חדש':x.id.slice(-6)].join(' '),x.id));
   for(const [k,label] of Object.entries(rdBelts))fields.belt.add(new Option(label,k));
   for(const [k,label] of Object.entries(rdResults))fields.result.add(new Option(label,k));
-  fields.student.value=r.student||'';fields.day.max=rdDate();fields.day.value=r.day||rdDate();fields.belt.value=r.belt||'';fields.result.value=r.result||'';
+  fields.student.value=r.student||plan?.student||'';fields.day.max=rdDate();fields.day.value=r.day||(slot?rdLocal(slot.starts).slice(0,10):rdDate());fields.belt.value=r.belt||plan?.belt||'';fields.result.value=r.result||'';
   f.onsubmit=async e=>{
    e.preventDefault();f.querySelector('button').disabled=true;
    try{
@@ -100,7 +101,7 @@ async function rdRefresh(){
   };
  }
  async function preview(r){
-  const p={id:r.id,version:r.version},info=await rdCall('prepare',p);
+  const p={id:r.id,version:r.version},info=await rdManage('prepare',p);
   const {data,error}=await sb.rpc('sync_grade_roster',{secret:'',edits:[]});
   const card=data?.rows.find(x=>x.id===r.student&&!x.archived);
   if(error||!card)throw Error('STALE');

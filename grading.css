@@ -1,0 +1,24 @@
+#rdHub,#passport,.rdPublic{--ink:#172334;--red:#992d25;--sand:#f7f3ea;font-family:Arial,sans-serif;color:var(--ink);text-align:right;line-height:1.55}
+#rdHub,#passport{margin:16px 0;background:#fff;border:1px solid #e4dcca;border-radius:20px;overflow:hidden}
+.rdHero{padding:24px;color:white;background:radial-gradient(circle at 12% 105%,#a9352b 0 62px,transparent 63px),linear-gradient(115deg,#29384b,#101927);border-bottom:4px solid #bb985c}
+.rdHero small{color:#f3cf90;letter-spacing:2px}.rdHero h2,.rdHero h1{color:white!important;margin:4px 0;font-size:26px}
+.rdPad{padding:16px;min-width:0}.rdGrid,.rdMetrics{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr))}
+.rdMetrics{grid-template-columns:repeat(auto-fit,minmax(115px,1fr));margin:12px 0}
+#rdHub button,.rdPublic button,.rdPublic a.rdAction,#passport button{font:inherit;font-weight:bold;border:1px solid #ded6c9;color:#1e3348;background:#fff;padding:9px 14px;border-radius:11px;cursor:pointer;min-height:44px;display:inline-block;text-decoration:none}
+#rdHub button[aria-pressed=true],#rdHub .rdAction,.rdPublic .rdAction,#passport button{color:white;background:#922d24;border-color:#922d24}
+#rdHub button:hover,#passport button:hover,.rdPublic button:hover{box-shadow:0 0 0 2px #bd995b}
+#rdHub button:disabled{opacity:.48;cursor:wait}
+#rdHub .rdMetrics button{background:var(--sand);color:var(--ink);text-align:right;padding:12px}
+.rdMetrics strong{display:block;font-size:23px}.rdFlex{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#rdHub input:not([type=checkbox]),#rdHub select,.rdPublic input{width:100%;max-width:100%;box-sizing:border-box;min-width:0;background:white;color:#162c40;padding:10px;border:1px solid #bac4cd;border-radius:9px;min-height:44px;font-size:16px}
+#rdHub label{min-width:0;display:block;color:var(--ink)}.rdItem{padding:14px 0;border-bottom:1px solid #e7e1d6;overflow-wrap:anywhere}.rdItem h3{margin:0 0 5px}.rdTag{display:inline-block;padding:3px 9px;background:#f7edd8;border-radius:10px;font-weight:bold;color:#704b14}.rdTag.ok{background:#def2e5;color:#18563b}.rdTag.warn{background:#ffebe4;color:#922d24}
+.rdBand{display:inline-block;width:32px;height:11px;box-shadow:0 0 0 1px #aaa;border-radius:2px;vertical-align:middle;margin:0 4px}
+.rdPublic{margin:auto;max-width:650px;padding:16px;background:#f7f3ea}.rdPublic main{background:white;border-radius:20px;overflow:hidden}.rdPublic form{display:grid;gap:12px}
+#rdHub [role=status]:not(:empty){padding:10px;background:#fff3dc;border-right:4px solid #ad7429}
+#rdHub canvas{max-width:180px;display:block}.rdLine{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+@media(max-width:640px){.rdLine{grid-template-columns:1fr}.rdHero{padding:16px}.rdPad{padding:12px}.rdHero h2{font-size:22px}.rdGrid{grid-template-columns:1fr}#rdArchive dialog{box-sizing:border-box;width:94vw}#rdArchive dialog select{max-width:75vw!important}}
+@media print{
+body:has(.printingStock) *:not(:has(.printingStock)):not(.printingStock):not(.printingStock *){display:none!important}
+.printingStock .rdMetrics,.printingStock .rdFlex,.printingStock form,.printingStock button,.printingStock input,.printingStock details,.printingStock [role=status]{display:none!important}
+.printingStock .rdItem{break-inside:avoid}.printingStock .rdHero h2{color:#111!important}
+}

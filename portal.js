@@ -17,7 +17,7 @@ function reqLabel(v){return ({draft:"טיוטה",sent:"נשלח",opened:"נפת�
 function payState(v,requestStatus=""){if(v==="not_started"&&requestStatus==="payment_pending")return "ממתין לאימות תשלום";return ({not_started:"טרם התחיל",pending:"ממתין לאישור",active:"פעיל",failed:"נכשל",finished:"הסתיים",cancelled:"בוטל"}[v]||v||"—")}
 function teamPaymentState(r){if(r.provider_standing_order_status==="active"){if(r.provider_last_charge_status==="failed")return "הוראת קבע פעילה · החיוב האחרון נכשל";if(!r.provider_last_charge_date)return "הוראת קבע פעילה · טרם התקבל אישור חיוב";return "הוראת קבע פעילה"}return payState(r.payment_status,r.request_status)}
 function teamChargeHistory(charges){return (charges||[]).length?"<div>"+charges.map(c=>"<div class='list-item'><b>"+esc(fmt(c.charge_date))+" · "+(c.outcome==="succeeded"?"חיוב אושר":"חיוב נכשל")+"</b><br><span class='muted'>סכום חודשי בהוראה: "+money(c.reported_plan_amount_agorot)+(c.actual_amount_agorot!==null&&c.actual_amount_agorot!==undefined?" · סכום חיוב: "+money(c.actual_amount_agorot):"")+(c.document_outcome==="failed"?" · המסמך בטיפול":"")+"</span></div>").join("")+"</div>":""}
-async function signOut(){selectionVersion++;profile=null;children=[];selected=null;$("childArea").classList.add("hidden");$("childArea").removeAttribute("aria-busy");$("portalApp").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("loginCard").classList.remove("hidden");await sb.auth.signOut()}
+async function signOut(){document.getElementById("passport").replaceChildren();selectionVersion++;profile=null;children=[];selected=null;$("childArea").classList.add("hidden");$("childArea").removeAttribute("aria-busy");$("portalApp").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("loginCard").classList.remove("hidden");await sb.auth.signOut()}
 async function boot(){const {data}=await sb.auth.getSession();if(data.session)await loadPortal();else $("loginCard").classList.remove("hidden")}
 async function loadPortal(){
  const version=++selectionVersion;
@@ -33,7 +33,7 @@ async function loadPortal(){
 function renderTabs(){$("childTabs").innerHTML=children.map(c=>"<button type='button' class='btn soft "+(selected===c.id?"active":"")+"' data-child='"+esc(c.id)+"'>"+esc((c.first_name+" "+c.last_name).trim())+"</button>").join("");document.querySelectorAll("[data-child]").forEach(b=>b.onclick=()=>selectChild(b.dataset.child))}
 async function selectChild(id){
  const child=children.find(x=>x.id===id);if(!child||!profile)return;const version=++selectionVersion;
- selected=id;renderTabs();$("childArea").classList.remove("hidden");$("childArea").setAttribute("aria-busy","true");
+ selected=id;renderTabs();rdPassport(child,version);$("childArea").classList.remove("hidden");$("childArea").setAttribute("aria-busy","true");
  ["childProfile","attendanceList","achievementList","billingList","resourceList","eventList"].forEach(key=>empty(key,"טוענים נתונים…"));
  ["currentRank","nextRank","progressPercent","attendanceCount","monthlyGoal","coachFeedback","personalPlan","nextRankMaterial"].forEach(key=>$(key).textContent="…");window.RyokuBeltGauge.render($("progressFill"),{percent:null,rank:child.current_rank,state:"loading"});
  const now=new Date().toISOString();
