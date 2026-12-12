@@ -453,6 +453,7 @@ const gradeLabels={branch:{herzog:"הרצוג",agamim:"אגמים",waldberg:"ו�
 let gradePage=1,gradePages=1,gradeItems=[],gradeEdit=null,gradeSearchTimer,gradeLoadVersion=0;
 function gradeError(){$("gradeRows").innerHTML="<tr><td colspan='8' class='muted'>לא ניתן לטעון כרגע הרשמות למבחני דרגה. נסו לרענן.</td></tr>";$("gradePageInfo").textContent="טעינת הרשמות נכשלה";}
 async function loadGradeExams(){
+  gradeDirectory??=setupGradeDirectory();gradeDirectory?.();
   const version=++gradeLoadVersion;$("gradePageInfo").textContent="טוען הרשמות…";
   try{const x=await call({action:"admin_grade_exam_list",page:gradePage,page_size:50,search:$("gradeSearch").value,branch:$("gradeBranch").value,group_name:$("gradeGroup").value,current_rank:$("gradeRank").value,payment_status:$("gradePayment").value,registration_status:$("gradeRegistration").value});
   if(version!==gradeLoadVersion||!adminReady)return false;
@@ -516,4 +517,65 @@ $("sCurrentRank").addEventListener("input",()=>{
 
 function updateStudentDocument(){const passport=$("sStudentIdType").value==="passport",foreign=$("sStudentIdType").value==="foreign_id";$("sStudentIdLabel").textContent=passport?"מספר דרכון החניך":foreign?"מספר מזהה לתושב/ת זר/ה":"מספר תעודת זהות החניך";$("sStudentId").setAttribute("inputmode",passport?"text":"numeric");$("sStudentId").setAttribute("maxlength",passport?"20":"9");$("sStudentId").setAttribute("pattern",passport?"[A-Za-z0-9]{5,20}":foreign?"[0-9]{9}":"[0-9]{5,9}")}
 $("sStudentIdType").onchange=updateStudentDocument;
+
+
+// Keep verified ranks separate from the belt declared at registration.
+function setupGradeDirectory(){
+ const panel=document.getElementById('panel-grading');
+ if(!panel)return;
+ const section=document.createElement('section');
+ section.className='card';
+ section.innerHTML=`<h2>חניכים ודרגות</h2>
+ <p>הדרגה המאושרת מסתנכרנת עם כרטיסי החניכים במערכת הנוכחות. ביטול הרשמה למבחן אינו מבטל מנוי.</p>
+ <div class="row"><input type="search" aria-label="חיפוש בכרטיסים" placeholder="שם, סניף או קבוצה">
+ <select aria-label="מצב מנוי"><option>פעילים</option><option>ארכיון</option></select>
+ <button type="button" class="btn soft">רענון כרטיסים</button></div>
+ <p role="status"></p><div style="overflow:auto"><table><thead><tr><th>חניך/ה</th><th>סניף וקבוצה</th><th>דרגה מאושרת</th><th>מנוי</th></tr></thead><tbody></tbody></table></div>`;
+ panel.append(section);
+ const [search,filter,refresh,status,body]=['input','select','button','p[role]','tbody'].map(q=>section.querySelector(q));
+ let rows=[],busy=false;
+ function renderDirectory(){
+  body.replaceChildren();
+  for(const r of rows){
+   const name=[r.first_name,r.last_name].join(' ').trim();
+   const location=r.branch+' · '+r.group_name;
+   if(r.archived!==Boolean(filter.selectedIndex)||!(name+' '+location).includes(search.value.trim()))continue;
+   const tr=body.insertRow();
+   tr.insertCell().textContent=name;
+   tr.insertCell().textContent=location;
+   const rank=tr.insertCell(),membership=tr.insertCell();
+   rank.textContent=r.rank||'טרם הוזנה';
+   function button(cell,label,action){
+    const b=document.createElement('button');
+    b.type='button';b.className='btn soft';b.textContent=label;b.onclick=action;cell.append(' ',b);
+   }
+   if(!r.archived)button(rank,'עדכון',()=>{
+    const value=prompt('דרגה מאושרת עבור '+name,r.rank);
+    if(value===null||value.trim()===r.rank)return;
+    if(!value.trim()||value.trim().length>80){status.textContent='יש להזין דרגה באורך עד 80 תווים';return;}
+    syncDirectory([{id:r.id,base:r.rank,rank:value.trim()}]);
+   });
+   if(r.id.length===36)membership.textContent='לפי מנויי האקדמיה';
+   else button(membership,r.archived?'חידוש מנוי':'סימון ביטול מנוי',()=>{
+    if(confirm((r.archived?'להחזיר לפעילים את ':'המנוי כבר בוטל ולהעביר לארכיון את ')+name+'? פעולה זו אינה משנה חיובים.'))syncDirectory([{id:r.id,archived:!r.archived}]);
+   });
+  }
+  status.textContent=body.rows.length+' כרטיסים';
+ }
+ async function syncDirectory(edits=[]){
+  if(busy)return;
+  busy=true;refresh.disabled=true;status.textContent='מסנכרן כרטיסים…';
+  try{
+   const {data,error}=await sb.rpc('sync_grade_roster',{secret:'',edits});
+   if(error)throw error;
+   rows=data.rows;renderDirectory();
+   if(data.conflicts.length)status.textContent='הדרגה השתנתה במקביל. בדקו את הערך העדכני לפני שמירה נוספת.';
+  }catch{status.textContent='לא ניתן לסנכרן את הכרטיסים. יש לרענן ולבדוק את החיבור.';}
+  finally{busy=false;refresh.disabled=false;}
+ }
+ search.oninput=filter.onchange=renderDirectory;
+ refresh.onclick=()=>syncDirectory();
+ return syncDirectory;
+}
+let gradeDirectory;
 
