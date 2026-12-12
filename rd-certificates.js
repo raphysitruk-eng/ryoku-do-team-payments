@@ -90,7 +90,7 @@ async function rdRefresh(){
   for(const x of rows)fields.student.add(new Option([x.first_name,x.last_name,x.branch,x.group_name,x.rank||'ללא דרגה',x.id.startsWith('exam-')?'כרטיס הרשמה חדש':x.id.slice(-6)].join(' '),x.id));
   for(const [k,label] of Object.entries(rdBelts))fields.belt.add(new Option(label,k));
   for(const [k,label] of Object.entries(rdResults))fields.result.add(new Option(label,k));
-  fields.student.value=r.student||plan?.student||'';fields.day.max=rdDate();fields.day.value=r.day||(slot?rdLocal(slot.starts).slice(0,10):rdDate());fields.belt.value=r.belt||plan?.belt||'';fields.result.value=r.result||'';
+  fields.student.value=r.student||plan?.student||'';fields.day.max=rdDate();fields.day.value=r.day||(slot?(slot.starts?rdLocal(slot.starts).slice(0,10):slot.draft_day):rdDate());fields.belt.value=r.belt||plan?.belt||'';fields.result.value=r.result||'';
   f.onsubmit=async e=>{
    e.preventDefault();f.querySelector('button').disabled=true;
    try{
