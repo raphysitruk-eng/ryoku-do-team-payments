@@ -48,12 +48,12 @@ function rdDraw(){
  let html='';
  if(rdView==='מועדים'){
  const d=detail||{};
- html=`<h3>${d.id?'עריכת מועד':'יצירת מועד'}</h3><form data-op="event"><div class="rdGrid">${field('title','שם המבחן',d.title,'text','maxlength=90')}${field('venue','סניף ואולם',d.venue)}${field('audience','קבוצות וגילים',d.audience)}${field('examiner','בוחנים',d.examiner)}${field('starts','מועד המבחן'+(!d.starts&&d.draft_day?' · '+rdDay(d.draft_day):''),rdLocal(d.starts),'datetime-local')}${field('opens','פתיחת הרשמה',rdLocal(d.opens||Date.now()),'datetime-local')}${field('closes','סגירת הרשמה',rdLocal(d.closes),'datetime-local')}${field('capacity','מספר מקומות',d.capacity,'number','min=1 max=2000')}</div>
+ html=`<h3>${d.id?'עריכת מועד':'יצירת מועד'}</h3><form data-op="event"><div class="rdGrid">${field('title','שם המבחן',d.title,'text','maxlength=90')}${field('venue','סניף ואולם',d.venue)}<label>קבוצת מבחן<select name="audience" required>${rdOpt('','בחרו קבוצה')+['מתחילים','מתקדמים','נוער','בוגרים'].map(v=>rdOpt(v,v,d.audience)).join('')}</select></label><label>בוחנים (אפשר להשלים בהמשך)<input name="examiner" value="${rdEsc(d.examiner)}"></label>${field('starts','מועד המבחן'+(!d.starts&&d.draft_day?' · '+rdDay(d.draft_day):''),rdLocal(d.starts),'datetime-local')}${field('opens','פתיחת הרשמה',rdLocal(d.opens||Date.now()),'datetime-local')}${field('closes','סגירת הרשמה',rdLocal(d.closes),'datetime-local')}${field('capacity','מספר מקומות',d.capacity,'number','min=1 max=2000')}</div>
  <p>שעון ישראל · מחיר ההרשמה באתר 100 ₪</p><label><input type="checkbox" name="enabled" ${d.enabled?'checked':''}> פרסום אוטומטי בטווח שנבחר</label><button class="rdAction">שמירת מועד</button> ${d.id?rdBtn('ביטול עריכה','edit'):''}</form>`;
  for(const x of dates){
  const count=entries.filter(r=>r.event===x.id).length;
  const state=x.draft_day?'טיוטה':!x.enabled?'מוסתר':Date.now()<Date.parse(x.opens)?'טרם נפתח':Date.now()>=Date.parse(x.closes)?'סגור':count>=x.capacity?'מלא':'פתוח';
- html+=`<div class="rdItem"><strong>${rdEsc(x.title)} · ${dateLabel(x)}</strong> <span class="rdTag">${state} · ${x.capacity?count+'/'+x.capacity:'טרם נקבעה מכסה'}</span><br>${rdEsc([x.venue,x.audience,x.examiner].filter(Boolean).join(' · '))}<br>${rdBtn('עריכה','edit',x.id)}${rdBtn('רשימת נבחנים','slot',x.id)}${x.enabled?rdBtn('קישור וקוד QR','qr',x.id):''}<div id="qr-${x.id}"></div></div>`;
+ html+=`<div class="rdItem"><strong>${rdEsc(x.title)} · ${dateLabel(x)}</strong> <span class="rdTag">${state} · ${x.capacity?count+'/'+x.capacity:'טרם נקבעה מכסה'}</span><br>${rdEsc([x.venue,x.audience,x.examiner||'בוחנים טרם נקבעו'].filter(Boolean).join(' · '))}<br>${rdBtn('עריכה','edit',x.id)}${rdBtn('רשימת נבחנים','slot',x.id)}${x.enabled?rdBtn('קישור וקוד QR','qr',x.id):''}<div id="qr-${x.id}"></div></div>`;
  }
  }else if(rdView==='זכאות'){
  html=`<h3>תנאי המלצה למבחן</h3><p>בדיקה לפי נוכחות מתועדת, מנוי, ותק מהתעודה האחרונה ואישור מדריך. ההכרעה נשארת בידי המדריך. נתון חסר מצריך בדיקה.</p>
@@ -86,7 +86,7 @@ function rdDraw(){
  if(!list.length)html+='<p>אין הרשמות להצגה בבחירה זו.</p>';
  }
  box.innerHTML=`<div class="rdHero"><small>RYOKU–DO · GRADING</small><h2>מרכז מבחני הדרגה</h2>תכנון, זכאות ומסירת חגורות${dates.filter(x=>x.draft_day>=rdDate()).sort((a,b)=>(a.starts||a.draft_day).localeCompare(b.starts||b.draft_day)).map(x=>"<div>"+rdEsc(x.title)+" · "+dateLabel(x)+" · טיוטה"+(x.closes?' · הרשמה עד '+rdWhen(new Date(Date.parse(x.closes)-1000)):'')+"</div>").join("")}</div><div class="rdPad">
- <div class="rdFlex"><label>מועד<select id="rdSlot">${rdOpt('','כל המועדים',rdEvent)+rdOpt('none','ללא שיבוץ',rdEvent)+dateOpts(rdEvent)}</select></label>${rdBtn('רענון','reload')}${rdBtn('הרשמות ותשלומים','registration')}${rdBtn('תוצאות וארכיון','result')}</div>
+ <div class="rdFlex"><label>מועד<select id="rdSlot">${rdOpt('','כל המועדים',rdEvent)+rdOpt('none','ללא שיבוץ',rdEvent)+dateOpts(rdEvent)}</select></label>${rdBtn('רענון','reload')}<a href="exams.html" target="_blank" rel="noopener">לוח מועדים להורים</a>${rdBtn('הרשמות ותשלומים','registration')}${rdBtn('תוצאות וארכיון','result')}</div>
  <div class="rdMetrics">${Object.entries(metrics).map(([k,v])=>`<button data-do="view" data-id="${k}">${k}<strong>${v.length}</strong>${['שולם','לגבייה'].includes(k)?money(v):''}</button>`).join('')}</div>
  <div class="rdFlex">${['נרשמים','מועדים','זכאות','מלאי ומסירה'].map(k=>`<button data-do="view" data-id="${k}" aria-pressed="${k===rdView}">${k}</button>`).join('')}</div>
  <p role="status"></p>${rdView==='מועדים'?'':'<input id="rdSearch" type="search" aria-label="חיפוש" placeholder="חיפוש לפי שם" value="'+rdEsc(rdSearch)+'">'}<div class="rdContent">${html}</div></div>`;
