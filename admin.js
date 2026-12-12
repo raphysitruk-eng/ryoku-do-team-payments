@@ -27,7 +27,7 @@ function mfaConnectionError(error){
 let adminReady=false,adminLoadVersion=0,paymentLoadVersion=0,studentLoadVersion=0,providerLoadVersion=0,summaryLoadVersion=0,attentionLoadVersion=0;
 const loadedAdminTabs=new Set(),adminTabJobs=new Map();
 function authorizationLost(){
-  adminReady=false;jwt="";++adminLoadVersion;++paymentLoadVersion;++studentLoadVersion;++providerLoadVersion;++summaryLoadVersion;++attentionLoadVersion;
+  adminReady=false;window.rdReset?.();jwt="";++adminLoadVersion;++paymentLoadVersion;++studentLoadVersion;++providerLoadVersion;++summaryLoadVersion;++attentionLoadVersion;
   ++studentDetailVersion;currentStudentDetail=null;++beltProgressPreviewVersion;clearTimeout(beltProgressPreviewTimer);
   $("studentModal").classList.add("hidden");$("openMatModal").close?.();$("gradeModal").close?.();$("loginMsg").textContent="אין הרשאת מנהל או שפג תוקף החיבור. התחברו מחדש.";
   $("login").classList.remove("hidden");$("app").classList.add("hidden");$("logout").classList.add("hidden");$("loginRetry").classList.add("hidden");
@@ -453,7 +453,7 @@ const gradeLabels={branch:{herzog:"הרצוג",agamim:"אגמים",waldberg:"ו�
 let gradePage=1,gradePages=1,gradeItems=[],gradeEdit=null,gradeSearchTimer,gradeLoadVersion=0;
 function gradeError(){$("gradeRows").innerHTML="<tr><td colspan='8' class='muted'>לא ניתן לטעון כרגע הרשמות למבחני דרגה. נסו לרענן.</td></tr>";$("gradePageInfo").textContent="טעינת הרשמות נכשלה";}
 async function loadGradeExams(){
-  gradeDirectory??=setupGradeDirectory();gradeDirectory?.();
+  window.rdRefresh?.();gradeDirectory??=setupGradeDirectory();gradeDirectory?.();
   const version=++gradeLoadVersion;$("gradePageInfo").textContent="טוען הרשמות…";
   try{const x=await call({action:"admin_grade_exam_list",page:gradePage,page_size:50,search:$("gradeSearch").value,branch:$("gradeBranch").value,group_name:$("gradeGroup").value,current_rank:$("gradeRank").value,payment_status:$("gradePayment").value,registration_status:$("gradeRegistration").value});
   if(version!==gradeLoadVersion||!adminReady)return false;
